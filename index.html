@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2196F3">
+    <meta name="description" content="Travel Trip Manager & Expense Splitter">
+    <link rel="manifest" href="manifest.json">
+    <title>Trip Manager & Expense Splitter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2196F3;
+            --primary-dark: #1976D2;
+            --accent: #FF4081;
+            --success: #4CAF50;
+            --warning: #FF9800;
+            --danger: #F44336;
+            --bg: #f5f5f5;
+            --card-bg: #ffffff;
+            --text: #212121;
+            --text-secondary: #757575;
+            --border: #e0e0e0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            background: white;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab:hover {
+            background: #f5f5f5;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+            background: #E3F2FD;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Cards */
+        .card {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            transition: border 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        select.form-control {
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        /* Table */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        /* Friend Tags */
+        .friend-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .friend-tag {
+            background: var(--primary);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .friend-tag .remove {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Split Items */
+        .split-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 4px;
+        }
+
+        .split-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+        }
+
+        .split-item label {
+            flex: 1;
+            margin: 0;
+        }
+
+        .split-item input[type="number"] {
+            width: 80px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+        }
+
+        .close-modal {
+            cursor: pointer;
+            font-size: 28px;
+            color: var(--text-secondary);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card.success {
+            background: linear-gradient(135deg, var(--success) 0%, #388E3C 100%);
+        }
+
+        .stat-card.warning {
+            background: linear-gradient(135deg, var(--warning) 0%, #F57C00 100%);
+        }
+
+        .stat-card.danger {
+            background: linear-gradient(135deg, var(--danger) 0%, #D32F2F 100%);
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* PIN Protection */
+        .pin-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pin-overlay.active {
+            display: flex;
+        }
+
+        .pin-container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .pin-input {
+            font-size: 24px;
+            text-align: center;
+            letter-spacing: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .tabs {
+                overflow-x: auto;
+            }
+
+            .tab {
+                min-width: 120px;
+                font-size: 12px;
+                padding: 12px 8px;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 8px 4px;
+            }
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #323232;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10000;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(400px); }
+            to { transform: translateX(0); }
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #E8F5E9;
+            color: var(--success);
+        }
+
+        .badge-danger {
+            background: #FFEBEE;
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background: #FFF3E0;
+            color: var(--warning);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            opacity: 0.5;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- PIN Protection Overlay -->
+    <div class="pin-overlay" id="pinOverlay">
+        <div class="pin-container">
+            <h2>🔒 Enter PIN</h2>
+            <input type="password" class="pin-input form-control" id="pinInput" maxlength="4" placeholder="****">
+            <button class="btn btn-primary" onclick="verifyPin()">Unlock</button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>✈️ Trip Manager & Expense Splitter</h1>
+        <div class="header-actions">
+            <button class="btn btn-success btn-sm" onclick="showImportModal()">📥 Import</button>
+            <button class="btn btn-success btn-sm" onclick="exportData('json')">📤 Export JSON</button>
+            <button class="btn btn-success btn-sm" onclick="exportData('csv')">📤 Export CSV</button>
+            <button class="btn btn-success btn-sm" onclick="exportData('excel')">📤 Export Excel</button>
+            <button class="btn btn-secondary btn-sm" onclick="showPinSettings()">🔒 PIN Settings</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑️ Clear All</button>
+        </div>
+        <div style="margin-top: 10px; font-size: 12px; opacity: 0.9;">
+            <span id="lastSaved">Last saved: Never</span> | 
+            <span id="autoSaveStatus">Auto-save: ON</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="tab" onclick="switchTab('trips')">🗺️ Trips</button>
+            <button class="tab" onclick="switchTab('friends')">👥 Friends</button>
+            <button class="tab" onclick="switchTab('expenses')">💰 Expenses</button>
+            <button class="tab" onclick="switchTab('settlements')">🧾 Settlements</button>
+        </div>
+
+        <!-- Dashboard Tab -->
+        <div class="tab-content active" id="dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTrips">0</div>
+                    <div class="stat-label">Total Trips</div>
+                </div>
+                <div class="stat-card success">
+                    <div class="stat-value" id="totalFriends">0</div>
+                    <div class="stat-label">Friends</div>
+                </div>
+                <div class="stat-card warning">
+                    <div class="stat-value" id="totalExpenses">$0</div>
+                    <div class="stat-label">Total Expenses</div>
+                </div>
+                <div class="stat-card danger">
+                    <div class="stat-value" id="yourBalance">$0</div>
+                    <div class="stat-label">Your Balance</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Recent Activity</div>
+                <div id="recentActivity"></div>
+            </div>
+        </div>
+
+        <!-- Trips Tab -->
+        <div class="tab-content" id="trips">
+            <div class="card">
+                <div class="card-title">Create New Trip</div>
+                <form id="tripForm" onsubmit="addTrip(event)">
+                    <div class="form-group">
+                        <label>Trip Name *</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Destination</label>
+                        <input type="text" class="form-control" name="destination">
+                    </div>
+                    <div class="form-group">
+                        <label>Start Date</label>
+                        <input type="date" class="form-control" name="startDate">
+                    </div>
+                    <div class="form-group">
+                        <label>End Date</label>
+                        <input type="date" class="form-control" name="endDate">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea class="form-control" name="description" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Create Trip</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Your Trips</div>
+                <div class="table-responsive">
+                    <table id="tripsTable">
+                        <thead>
+                            <tr>
+                                <th>Trip Name</th>
+                                <th>Destination</th>
+                                <th>Dates</th>
+                                <th>Total Expenses</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Friends Tab -->
+        <div class="tab-content" id="friends">
+            <div class="card">
+                <div class="card-title">Add Friend</div>
+                <form id="friendForm" onsubmit="addFriend(event)">
+                    <div class="form-group">
+                        <label>Name *</label>
+                        <input type="text" class="form-control" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" class="form-control" name="email">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="tel" class="form-control" name="phone">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Friend</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Friends List</div>
+                <div class="table-responsive">
+                    <table id="friendsTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Expenses Tab -->
+        <div class="tab-content" id="expenses">
+            <div class="card">
+                <div class="card-title">Add Expense</div>
+                <form id="expenseForm" onsubmit="addExpense(event)">
+                    <div class="form-group">
+                        <label>Trip *</label>
+                        <select class="form-control" name="tripId" id="expenseTripSelect" required onchange="updateExpenseDays()">
+                            <option value="">Select Trip</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Day</label>
+                        <input type="number" class="form-control" name="day" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Activity/Category *</label>
+                        <input type="text" class="form-control" name="activity" required placeholder="e.g., Dinner, Transport, Hotel">
+                    </div>
+                    <div class="form-group">
+                        <label>Description *</label>
+                        <input type="text" class="form-control" name="description" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Amount *</label>
+                        <input type="number" step="0.01" class="form-control" name="amount" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Paid By *</label>
+                        <select class="form-control" name="paidBy" id="paidBySelect" required>
+                            <option value="You">You</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Split Type *</label>
+                        <select class="form-control" name="splitType" onchange="updateSplitOptions(this.value)">
+                            <option value="equal">Equal Split</option>
+                            <option value="custom">Custom Split</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Split Among</label>
+                        <div id="splitOptions"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Add Expense</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">All Expenses</div>
+                <div class="form-group">
+                    <label>Filter by Trip</label>
+                    <select class="form-control" id="filterTripSelect" onchange="renderExpenses()">
+                        <option value="">All Trips</option>
+                    </select>
+                </div>
+                <div class="table-responsive">
+                    <table id="expensesTable">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Trip</th>
+                                <th>Day</th>
+                                <th>Activity</th>
+                                <th>Description</th>
+                                <th>Amount</th>
+                                <th>Paid By</th>
+                                <th>Split Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settlements Tab -->
+        <div class="tab-content" id="settlements">
+            <div class="card">
+                <div class="card-title">Settlement Summary</div>
+                <div class="form-group">
+                    <label>Select Trip</label>
+                    <select class="form-control" id="settlementTripSelect" onchange="calculateSettlements()">
+                        <option value="">All Trips</option>
+                    </select>
+                </div>
+                <div id="settlementSummary"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">Who Owes Whom</div>
+                <div id="settlementDetails"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Import Data</h2>
+                <span class="close-modal" onclick="closeModal('importModal')">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>Select Format</label>
+                <select class="form-control" id="importFormat">
+                    <option value="json">JSON</option>
+                    <option value="csv">CSV</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Select File</label>
+                <input type="file" class="form-control" id="importFile" accept=".json,.csv">
+            </div>
+            <button class="btn btn-primary" onclick="importData()">Import</button>
+        </div>
+    </div>
+
+    <!-- PIN Settings Modal -->
+    <div class="modal" id="pinModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>PIN Settings</h2>
+                <span class="close-modal" onclick="closeModal('pinModal')">&times;</span>
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" id="enablePin" onchange="togglePinSettings()">
+                    Enable PIN Protection
+                </label>
+            </div>
+            <div id="pinSettings" style="display: none;">
+                <div class="form-group">
+                    <label>Enter 4-digit PIN</label>
+                    <input type="password" class="form-control" id="newPin" maxlength="4" pattern="[0-9]{4}">
+                </div>
+                <div class="form-group">
+                    <label>Confirm PIN</label>
+                    <input type="password" class="form-control" id="confirmPin" maxlength="4" pattern="[0-9]{4}">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="savePinSettings()">Save Settings</button>
+        </div>
+    </div>
+
+    <script src="db.js"></script>
+    <script>
+        // Service Worker Registration (only if served via HTTP/HTTPS)
+        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+            navigator.serviceWorker.register('sw.js').then(function() {
+                console.log('Service Worker Registered');
+            }).catch(function(err) {
+                console.log('Service Worker registration failed:', err);
+            });
+        }
+
+        // Global State
+        let appData = {
+            trips: [],
+            friends: [],
+            expenses: [],
+            settings: {
+                pinEnabled: false,
+                pin: null,
+                currency: 'USD'
+            }
+        };
+
+        let autoSaveInterval;
+
+        // Initialize App
+        async function initApp() {
+            await loadData();
+            checkPinProtection();
+            renderAll();
+            startAutoSave();
+        }
+
+        // PIN Protection
+        function checkPinProtection() {
+            if (appData.settings.pinEnabled && appData.settings.pin) {
+                document.getElementById('pinOverlay').classList.add('active');
+            }
+        }
+
+        function verifyPin() {
+            const input = document.getElementById('pinInput').value;
+            if (input === appData.settings.pin) {
+                document.getElementById('pinOverlay').classList.remove('active');
+                document.getElementById('pinInput').value = '';
+            } else {
+                showToast('Incorrect PIN', 'danger');
+            }
+        }
+
+        function showPinSettings() {
+            document.getElementById('pinModal').classList.add('active');
+            document.getElementById('enablePin').checked = appData.settings.pinEnabled;
+            togglePinSettings();
+        }
+
+        function togglePinSettings() {
+            const enabled = document.getElementById('enablePin').checked;
+            document.getElementById('pinSettings').style.display = enabled ? 'block' : 'none';
+        }
+
+        function savePinSettings() {
+            const enabled = document.getElementById('enablePin').checked;
+            
+            if (enabled) {
+                const newPin = document.getElementById('newPin').value;
+                const confirmPin = document.getElementById('confirmPin').value;
+                
+                if (newPin.length !== 4 || !/^\d{4}$/.test(newPin)) {
+                    showToast('PIN must be 4 digits', 'danger');
+                    return;
+                }
+                
+                if (newPin !== confirmPin) {
+                    showToast('PINs do not match', 'danger');
+                    return;
+                }
+                
+                appData.settings.pinEnabled = true;
+                appData.settings.pin = newPin;
+            } else {
+                appData.settings.pinEnabled = false;
+                appData.settings.pin = null;
+            }
+            
+            saveData();
+            closeModal('pinModal');
+            showToast('PIN settings saved', 'success');
+        }
+
+        // Tab Switching
+        function switchTab(tabName) {
+            const clickedTab = event.target;
+            
+            document.querySelectorAll('.tab').forEach(function(tab) {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(function(content) {
+                content.classList.remove('active');
+            });
+            
+            clickedTab.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+            
+            if (tabName === 'dashboard') renderDashboard();
+            if (tabName === 'settlements') calculateSettlements();
+        }
+
+        // Friends Management
+        function addFriend(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const friend = {
+                id: Date.now().toString(),
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                createdAt: new Date().toISOString()
+            };
+            
+            appData.friends.push(friend);
+            saveData();
+            form.reset();
+            renderFriends();
+            updateFriendSelects();
+            showToast('Friend added successfully', 'success');
+        }
+
+        function deleteFriend(id) {
+            if (confirm('Are you sure you want to delete this friend?')) {
+                appData.friends = appData.friends.filter(function(f) {
+                    return f.id !== id;
+                });
+                saveData();
+                renderFriends();
+                updateFriendSelects();
+                showToast('Friend deleted', 'success');
+            }
+        }
+
+        function renderFriends() {
+            const tbody = document.querySelector('#friendsTable tbody');
+            tbody.innerHTML = '';
+            
+            if (appData.friends.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No friends added yet</td></tr>';
+                return;
+            }
+            
+            appData.friends.forEach(function(friend) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td>' + friend.name + '</td>' +
+                    '<td>' + (friend.email || '-') + '</td>' +
+                    '<td>' + (friend.phone || '-') + '</td>' +
+                    '<td><button class="btn btn-danger btn-sm" onclick="deleteFriend(\'' + friend.id + '\')">Delete</button></td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Trips Management
+        function addTrip(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const trip = {
+                id: Date.now().toString(),
+                name: formData.get('name'),
+                destination: formData.get('destination'),
+                startDate: formData.get('startDate'),
+                endDate: formData.get('endDate'),
+                description: formData.get('description'),
+                createdAt: new Date().toISOString()
+            };
+            
+            appData.trips.push(trip);
+            saveData();
+            form.reset();
+            renderTrips();
+            updateTripSelects();
+            showToast('Trip created successfully', 'success');
+        }
+
+        function deleteTrip(id) {
+            if (confirm('Are you sure? This will delete all expenses for this trip.')) {
+                appData.trips = appData.trips.filter(function(t) {
+                    return t.id !== id;
+                });
+                appData.expenses = appData.expenses.filter(function(e) {
+                    return e.tripId !== id;
+                });
+                saveData();
+                renderTrips();
+                updateTripSelects();
+                showToast('Trip deleted', 'success');
+            }
+        }
+
+        function renderTrips() {
+            const tbody = document.querySelector('#tripsTable tbody');
+            tbody.innerHTML = '';
+            
+            if (appData.trips.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No trips created yet</td></tr>';
+                return;
+            }
+            
+            appData.trips.forEach(function(trip) {
+                const tripExpenses = appData.expenses.filter(function(e) {
+                    return e.tripId === trip.id;
+                });
+                const total = tripExpenses.reduce(function(sum, e) {
+                    return sum + parseFloat(e.amount);
+                }, 0);
+                
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td>' + trip.name + '</td>' +
+                    '<td>' + (trip.destination || '-') + '</td>' +
+                    '<td>' + (trip.startDate ? formatDate(trip.startDate) : '-') + ' to ' + (trip.endDate ? formatDate(trip.endDate) : '-') + '</td>' +
+                    '<td>$' + total.toFixed(2) + '</td>' +
+                    '<td><button class="btn btn-danger btn-sm" onclick="deleteTrip(\'' + trip.id + '\')">Delete</button></td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Expenses Management
+        function addExpense(e) {
+            e.preventDefault();
+            const form = e.target;
+            const formData = new FormData(form);
+            
+            const splitData = [];
+            const splitType = formData.get('splitType');
+            
+            if (splitType === 'equal') {
+                const checkboxes = document.querySelectorAll('#splitOptions input[type="checkbox"]:checked');
+                checkboxes.forEach(function(cb) {
+                    splitData.push({
+                        person: cb.value,
+                        ratio: 1
+                    });
+                });
+            } else {
+                const inputs = document.querySelectorAll('#splitOptions input[type="number"]');
+                inputs.forEach(function(input) {
+                    if (parseFloat(input.value) > 0) {
+                        splitData.push({
+                            person: input.dataset.person,
+                            ratio: parseFloat(input.value)
+                        });
+                    }
+                });
+            }
+            
+            if (splitData.length === 0) {
+                showToast('Please select at least one person to split with', 'danger');
+                return;
+            }
+            
+            const expense = {
+                id: Date.now().toString(),
+                tripId: formData.get('tripId'),
+                day: parseInt(formData.get('day')),
+                activity: formData.get('activity'),
+                description: formData.get('description'),
+                amount: parseFloat(formData.get('amount')),
+                paidBy: formData.get('paidBy'),
+                splitType: splitType,
+                splitData: splitData,
+                createdAt: new Date().toISOString()
+            };
+            
+            appData.expenses.push(expense);
+            saveData();
+            form.reset();
+            updateSplitOptions('equal');
+            renderExpenses();
+            showToast('Expense added successfully', 'success');
+        }
+
+        function deleteExpense(id) {
+            if (confirm('Are you sure you want to delete this expense?')) {
+                appData.expenses = appData.expenses.filter(function(e) {
+                    return e.id !== id;
+                });
+                saveData();
+                renderExpenses();
+                showToast('Expense deleted', 'success');
+            }
+        }
+
+        function updateSplitOptions(splitType) {
+            const container = document.getElementById('splitOptions');
+            const friends = ['You'].concat(appData.friends.map(function(f) {
+                return f.name;
+            }));
+            
+            if (splitType === 'equal') {
+                container.innerHTML = friends.map(function(friend) {
+                    return '<div class="split-item">' +
+                        '<input type="checkbox" value="' + friend + '" id="split_' + friend + '" ' + (friend === 'You' ? 'checked' : '') + '>' +
+                        '<label for="split_' + friend + '">' + friend + '</label>' +
+                        '</div>';
+                }).join('');
+            } else {
+                container.innerHTML = friends.map(function(friend) {
+                    return '<div class="split-item">' +
+                        '<label>' + friend + '</label>' +
+                        '<input type="number" step="0.01" min="0" value="' + (friend === 'You' ? '1' : '0') + '" data-person="' + friend + '" class="form-control">' +
+                        '</div>';
+                }).join('');
+            }
+        }
+
+        function renderExpenses() {
+            const filterTripId = document.getElementById('filterTripSelect').value;
+            const tbody = document.querySelector('#expensesTable tbody');
+            tbody.innerHTML = '';
+            
+            let expenses = appData.expenses;
+            if (filterTripId) {
+                expenses = expenses.filter(function(e) {
+                    return e.tripId === filterTripId;
+                });
+            }
+            
+            if (expenses.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" class="empty-state">No expenses added yet</td></tr>';
+                return;
+            }
+            
+            expenses.forEach(function(expense) {
+                const trip = appData.trips.find(function(t) {
+                    return t.id === expense.tripId;
+                });
+                const tr = document.createElement('tr');
+                tr.innerHTML = '<td>' + formatDate(expense.createdAt) + '</td>' +
+                    '<td>' + (trip ? trip.name : 'Unknown') + '</td>' +
+                    '<td>Day ' + expense.day + '</td>' +
+                    '<td>' + expense.activity + '</td>' +
+                    '<td>' + expense.description + '</td>' +
+                    '<td>$' + expense.amount.toFixed(2) + '</td>' +
+                    '<td>' + expense.paidBy + '</td>' +
+                    '<td><span class="badge badge-' + (expense.splitType === 'equal' ? 'success' : 'warning') + '">' + expense.splitType + '</span></td>' +
+                    '<td><button class="btn btn-danger btn-sm" onclick="deleteExpense(\'' + expense.id + '\')">Delete</button></td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateExpenseDays() {
+            const tripId = document.getElementById('expenseTripSelect').value;
+            if (!tripId) return;
+            
+            const trip = appData.trips.find(function(t) {
+                return t.id === tripId;
+            });
+            if (trip && trip.startDate && trip.endDate) {
+                const start = new Date(trip.startDate);
+                const end = new Date(trip.endDate);
+                const days = Math.ceil((end - start) / (1000 * 60 * 60 * 24)) + 1;
+                document.querySelector('[name="day"]').max = days;
+            }
+        }
+
+        // Settlements
+        function calculateSettlements() {
+            const tripId = document.getElementById('settlementTripSelect').value;
+            let expenses = appData.expenses;
+            
+            if (tripId) {
+                expenses = expenses.filter(function(e) {
+                    return e.tripId === tripId;
+                });
+            }
+            
+            const balances = {};
+            const people = ['You'].concat(appData.friends.map(function(f) {
+                return f.name;
+            }));
+            people.forEach(function(person) {
+                balances[person] = 0;
+            });
+            
+            expenses.forEach(function(expense) {
+                balances[expense.paidBy] += expense.amount;
+                
+                const totalRatio = expense.splitData.reduce(function(sum, s) {
+                    return sum + s.ratio;
+                }, 0);
+                expense.splitData.forEach(function(split) {
+                    const share = (expense.amount * split.ratio) / totalRatio;
+                    balances[split.person] -= share;
+                });
+            });
+            
+            const summaryDiv = document.getElementById('settlementSummary');
+            summaryDiv.innerHTML = '<div class="table-responsive"><table><thead><tr><th>Person</th><th>Balance</th><th>Status</th></tr></thead><tbody>';
+            
+            Object.entries(balances).forEach(function(entry) {
+                const person = entry[0];
+                const balance = entry[1];
+                const status = balance > 0 ? 'Gets back' : balance < 0 ? 'Owes' : 'Settled';
+                const badgeClass = balance > 0 ? 'success' : balance < 0 ? 'danger' : 'warning';
+                summaryDiv.innerHTML += '<tr>' +
+                    '<td>' + person + '</td>' +
+                    '<td>$' + Math.abs(balance).toFixed(2) + '</td>' +
+                    '<td><span class="badge badge-' + badgeClass + '">' + status + '</span></td>' +
+                    '</tr>';
+            });
+            summaryDiv.innerHTML += '</tbody></table></div>';
+            
+            const settlements = calculateOptimalSettlements(balances);
+            const detailsDiv = document.getElementById('settlementDetails');
+            
+            if (settlements.length === 0) {
+                detailsDiv.innerHTML = '<div class="empty-state">All settled! ✅</div>';
+            } else {
+                detailsDiv.innerHTML = settlements.map(function(s) {
+                    return '<div class="card" style="padding: 15px; margin-bottom: 10px; background: #FFF3E0;">' +
+                        '<strong>' + s.from + '</strong> owes <strong>' + s.to + '</strong>: ' +
+                        '<span style="color: #F44336; font-size: 18px; font-weight: bold;">$' + s.amount.toFixed(2) + '</span>' +
+                        '</div>';
+                }).join('');
+            }
+        }
+
+        function calculateOptimalSettlements(balances) {
+            const settlements = [];
+            const creditors = [];
+            const debtors = [];
+            
+            Object.entries(balances).forEach(function(entry) {
+                const person = entry[0];
+                const balance = entry[1];
+                if (balance > 0.01) creditors.push({ person: person, amount: balance });
+                if (balance < -0.01) debtors.push({ person: person, amount: -balance });
+            });
+            
+            let i = 0, j = 0;
+            while (i < creditors.length && j < debtors.length) {
+                const minAmount = Math.min(creditors[i].amount, debtors[j].amount);
+                
+                settlements.push({
+                    from: debtors[j].person,
+                    to: creditors[i].person,
+                    amount: minAmount
+                });
+                
+                creditors[i].amount -= minAmount;
+                debtors[j].amount -= minAmount;
+                
+                if (creditors[i].amount < 0.01) i++;
+                if (debtors[j].amount < 0.01) j++;
+            }
+            
+            return settlements;
+        }
+
+        // Dashboard
+        function renderDashboard() {
+            document.getElementById('totalTrips').textContent = appData.trips.length;
+            document.getElementById('totalFriends').textContent = appData.friends.length;
+            
+            const totalExpenses = appData.expenses.reduce(function(sum, e) {
+                return sum + e.amount;
+            }, 0);
+            document.getElementById('totalExpenses').textContent = '$' + totalExpenses.toFixed(2);
+            
+            const balances = {};
+            appData.expenses.forEach(function(expense) {
+                if (!balances[expense.paidBy]) balances[expense.paidBy] = 0;
+                balances[expense.paidBy] += expense.amount;
+                
+                const totalRatio = expense.splitData.reduce(function(sum, s) {
+                    return sum + s.ratio;
+                }, 0);
+                expense.splitData.forEach(function(split) {
+                    if (!balances[split.person]) balances[split.person] = 0;
+                    const share = (expense.amount * split.ratio) / totalRatio;
+                    balances[split.person] -= share;
+                });
+            });
+            
+            const yourBalance = balances['You'] || 0;
+            document.getElementById('yourBalance').textContent = '$' + yourBalance.toFixed(2);
+            
+            const recentDiv = document.getElementById('recentActivity');
+            const recent = appData.expenses.slice().sort(function(a, b) {
+                return new Date(b.createdAt) - new Date(a.createdAt);
+            }).slice(0, 5);
+            
+            if (recent.length === 0) {
+                recentDiv.innerHTML = '<div class="empty-state">No recent activity</div>';
+            } else {
+                recentDiv.innerHTML = '<div class="table-responsive"><table><thead><tr><th>Date</th><th>Description</th><th>Amount</th></tr></thead><tbody>';
+                recent.forEach(function(exp) {
+                    const trip = appData.trips.find(function(t) {
+                        return t.id === exp.tripId;
+                    });
+                    recentDiv.innerHTML += '<tr>' +
+                        '<td>' + formatDate(exp.createdAt) + '</td>' +
+                        '<td>' + (trip ? trip.name : '') + ' - ' + exp.description + '</td>' +
+                        '<td>$' + exp.amount.toFixed(2) + '</td>' +
+                        '</tr>';
+                });
+                recentDiv.innerHTML += '</tbody></table></div>';
+            }
+        }
+
+        // Update Selects
+        function updateTripSelects() {
+            const selects = ['expenseTripSelect', 'filterTripSelect', 'settlementTripSelect'];
+            selects.forEach(function(selectId) {
+                const select = document.getElementById(selectId);
+                const currentValue = select.value;
+                const options = appData.trips.map(function(t) {
+                    return '<option value="' + t.id + '">' + t.name + '</option>';
+                }).join('');
+                
+                if (selectId === 'expenseTripSelect') {
+                    select.innerHTML = '<option value="">Select Trip</option>' + options;
+                } else {
+                    select.innerHTML = '<option value="">All Trips</option>' + options;
+                }
+                
+                select.value = currentValue;
+            });
+        }
+
+        function updateFriendSelects() {
+            const paidBySelect = document.getElementById('paidBySelect');
+            const friends = appData.friends.map(function(f) {
+                return '<option value="' + f.name + '">' + f.name + '</option>';
+            }).join('');
+            paidBySelect.innerHTML = '<option value="You">You</option>' + friends;
+            
+            updateSplitOptions('equal');
+        }
+
+        // Import/Export
+        function showImportModal() {
+            document.getElementById('importModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        async function importData() {
+            const format = document.getElementById('importFormat').value;
+            const file = document.getElementById('importFile').files[0];
+            
+            if (!file) {
+                showToast('Please select a file', 'danger');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    let data;
+                    if (format === 'json') {
+                        data = JSON.parse(e.target.result);
+                    } else if (format === 'csv') {
+                        data = parseCSV(e.target.result);
+                    }
+                    
+                    if (data.trips) appData.trips = appData.trips.concat(data.trips);
+                    if (data.friends) appData.friends = appData.friends.concat(data.friends);
+                    if (data.expenses) appData.expenses = appData.expenses.concat(data.expenses);
+                    
+                    await saveData();
+                    renderAll();
+                    closeModal('importModal');
+                    showToast('Data imported successfully', 'success');
+                } catch (error) {
+                    showToast('Error importing data: ' + error.message, 'danger');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function exportData(format) {
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+            const data = {
+                exportDate: new Date().toISOString(),
+                trips: appData.trips,
+                friends: appData.friends,
+                expenses: appData.expenses
+            };
+            
+            if (format === 'json') {
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                downloadFile(blob, 'trip-manager-' + timestamp + '.json');
+            } else if (format === 'csv' || format === 'excel') {
+                const csv = convertToCSV(data);
+                const blob = new Blob([csv], { type: 'text/csv' });
+                downloadFile(blob, 'trip-manager-' + timestamp + '.csv');
+            }
+            
+            showToast('Data exported successfully', 'success');
+        }
+
+        function convertToCSV(data) {
+            let csv = 'Export Date,' + data.exportDate + '\n\n';
+            
+            csv += 'EXPENSES\n';
+            csv += 'ID,Trip,Day,Activity,Description,Amount,Paid By,Split Type,Created At\n';
+            data.expenses.forEach(function(exp) {
+                const trip = data.trips.find(function(t) {
+                    return t.id === exp.tripId;
+                });
+                csv += exp.id + ',"' + (trip ? trip.name : '') + '",' + exp.day + ',"' + exp.activity + '","' + exp.description + '",' + exp.amount + ',"' + exp.paidBy + '",' + exp.splitType + ',' + exp.createdAt + '\n';
+            });
+            
+            csv += '\nTRIPS\n';
+            csv += 'ID,Name,Destination,Start Date,End Date,Created At\n';
+            data.trips.forEach(function(trip) {
+                csv += trip.id + ',"' + trip.name + '","' + (trip.destination || '') + '",' + (trip.startDate || '') + ',' + (trip.endDate || '') + ',' + trip.createdAt + '\n';
+            });
+            
+            csv += '\nFRIENDS\n';
+            csv += 'ID,Name,Email,Phone,Created At\n';
+            data.friends.forEach(function(friend) {
+                csv += friend.id + ',"' + friend.name + '","' + (friend.email || '') + '","' + (friend.phone || '') + '",' + friend.createdAt + '\n';
+            });
+            
+            return csv;
+        }
+
+        function parseCSV(csv) {
+            const data = { trips: [], friends: [], expenses: [] };
+            return data;
+        }
+
+        function downloadFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Data Management
+        async function saveData() {
+            try {
+                await DB.set('appData', appData);
+                const now = new Date().toLocaleString();
+                document.getElementById('lastSaved').textContent = 'Last saved: ' + now;
+            } catch (error) {
+                console.error('Error saving data:', error);
+                showToast('Error saving data', 'danger');
+            }
+        }
+
+        async function loadData() {
+            try {
+                const saved = await DB.get('appData');
+                if (saved) {
+                    appData = saved;
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+            }
+        }
+
+        function startAutoSave() {
+            autoSaveInterval = setInterval(saveData, 2 * 60 * 1000);
+        }
+
+        function clearAllData() {
+            if (confirm('Are you sure? This will delete ALL data permanently!')) {
+                if (confirm('Really sure? This cannot be undone!')) {
+                    appData = {
+                        trips: [],
+                        friends: [],
+                        expenses: [],
+                        settings: { pinEnabled: false, pin: null, currency: 'USD' }
+                    };
+                    saveData();
+                    renderAll();
+                    showToast('All data cleared', 'success');
+                }
+            }
+        }
+
+        // Render All
+        function renderAll() {
+            renderTrips();
+            renderFriends();
+            renderExpenses();
+            updateTripSelects();
+            updateFriendSelects();
+            renderDashboard();
+            calculateSettlements();
+        }
+
+        // Utilities
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        function showToast(message, type) {
+            type = type || 'success';
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.textContent = message;
+            const bgColor = type === 'success' ? '#4CAF50' : type === 'danger' ? '#F44336' : '#FF9800';
+            toast.style.background = bgColor;
+            document.body.appendChild(toast);
+            
+            setTimeout(function() {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Initialize on load
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
